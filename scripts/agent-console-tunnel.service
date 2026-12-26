@@ -1,0 +1,17 @@
+[Unit]
+Description=agent-console reverse SSH tunnel to VPS
+After=network-online.target opencode-serve.service
+Wants=opencode-serve.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+EnvironmentFile=-%h/.config/agent-console-tunnel.env
+ExecStart=%h/agent-console/scripts/tunnel-workpc.sh
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target

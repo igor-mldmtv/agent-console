@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>agent-console — пульт OpenCode</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">🎛 <b>agent-console</b></div>
+  <div id="onlineBadge" class="badge badge-off">проверка…</div>
+  <nav class="topnav">
+    <button id="navHome" class="navbtn">💬 Недавние</button>
+    <button id="navSettings" class="navbtn">⚙️ Настройки</button>
+    <button id="refreshBtn" class="navbtn" title="Обновить">🔄</button>
+    <form class="logout-form" method="post" action="/logout"><button class="navbtn" type="submit" title="Выйти из веб-пульта">🚪 Выйти</button></form>
+  </nav>
+</header>
+
+<div id="offlineBanner" class="banner" hidden>
+  ⚠️ Work-PC / OpenCode недоступны. Черновики и настройки сохранены на VPS.
+</div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="tabs">
+      <button class="tabbtn active" data-tab="recent">Недавние</button>
+      <button class="tabbtn" data-tab="projects">📁 Проекты</button>
+    </div>
+    <div id="tabRecent" class="tabpane"></div>
+    <div id="tabProjects" class="tabpane" hidden></div>
+  </aside>
+
+  <main class="main">
+    <section id="welcomeView">
+      <div class="card">
+        <h2>Пульт управления сессиями OpenCode</h2>
+        <p class="muted">Выбери сессию из недавних слева или открой дерево <code>~/Projects</code>, чтобы создать новую.</p>
+      </div>
+    </section>
+
+    <section id="folderView" hidden>
+      <div class="card">
+        <div class="folder-head">
+          <div id="folderCrumbs" class="crumbs"></div>
+          <button id="newSessionBtn" class="btn primary">➕ Новая сессия здесь</button>
+        </div>
+        <h3>Подпапки</h3>
+        <div id="folderDirs" class="dirs"></div>
+        <h3>Сессии в этой папке</h3>
+        <div id="folderSessions" class="sessions-list"></div>
+      </div>
+    </section>
+
+    <section id="sessionView" hidden>
+      <div id="sessionHeader" class="card"></div>
+      <div id="pendingArea"></div>
+      <div id="messagesArea" class="messages"></div>
+      <div id="composer" class="card composer">
+        <div id="composerMeta"></div>
+        <textarea id="draftText" rows="4" placeholder="Текст промпта… (сохраняется автоматически; можно прикрепить файлы и записать голос)"></textarea>
+        <div class="composer-actions">
+          <label class="btn">📎 Файл<input type="file" id="fileInput" multiple hidden></label>
+          <label class="btn">🎧 Аудио<input type="file" id="audioInput" accept="audio/*" hidden></label>
+          <button id="recordBtn" class="btn" type="button">● Записать голос</button>
+          <button id="sendBtn" class="btn primary" type="button">🚀 Отправить промпт</button>
+          <button id="clearBtn" class="btn danger" type="button">🗑 Очистить</button>
+        </div>
+        <div id="busyPanel" class="busy-panel" hidden>
+          <div>⏳ Сессия сейчас работает. Как отправить промпт?</div>
+          <div class="row">
+            <button id="sendQueueBtn" class="btn" type="button">⏳ В очередь</button>
+            <button id="sendSteerBtn" class="btn" type="button">⚡ Вмешаться (steer)</button>
+            <button id="busyCancelBtn" class="btn" type="button">Отмена</button>
+          </div>
+        </div>
+        <div id="composerStatus" class="statusline muted"></div>
+      </div>
+    </section>
+
+    <section id="settingsView" hidden>
+      <div class="card">
+        <h2>⚙️ Настройки agent-console</h2>
+        <div class="setting-row">
+          <label><input type="checkbox" data-setting="notify_done"> 🔔 Уведомления о завершении</label>
+        </div>
+        <div class="setting-row">
+          <label><input type="checkbox" data-setting="notify_messages"> 📨 Все сообщения ассистента по TG-запросам</label>
+        </div>
+        <div class="setting-row">
+          <label><input type="checkbox" data-setting="all_notifications"> 🌐 Все уведомления (включая запросы из Desktop)</label>
+        </div>
+        <div class="setting-row">
+          <label><input type="checkbox" data-setting="show_children"> 👶 Показывать дочерние сессии</label>
+        </div>
+        <div class="setting-row">
+          <label><input type="checkbox" data-setting="show_archived"> 📦 Показывать архивные сессии</label>
+        </div>
+        <div class="setting-row">
+          <label>⚡ Занятая сессия:
+            <select id="busyBehavior">
+              <option value="ask">Спрашивать</option>
+              <option value="queue">В очередь</option>
+              <option value="steer">Вмешаться</option>
+            </select>
+          </label>
+        </div>
+        <p class="muted">Подтверждения отправки нет — отправка всегда по явной кнопке «🚀 Отправить промпт».</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Модальное окно выбора модели -->
+<div id="modalModel" class="modal" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="modelModalTitle">Выбор модели</h3>
+      <button class="btn" id="modelCloseBtn">✕</button>
+    </div>
+    <div class="row">
+      <input id="modelSearch" type="search" placeholder="Поиск по названию / провайдеру…">
+      <select id="modelProvider"><option value="">Все провайдеры</option></select>
+    </div>
+    <div id="modelList" class="model-list"></div>
+  </div>
+</div>
+
+<!-- Модальное окно новой сессии -->
+<div id="modalNew" class="modal" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>➕ Новая сессия</h3>
+      <button class="btn" id="newCloseBtn">✕</button>
+    </div>
+    <div class="form-row"><span class="muted">Папка:</span> <code id="newDir"></code></div>
+    <label class="form-row">Название (опционально):<input id="newTitle" type="text" maxlength="120" placeholder="автоназвание"></label>
+    <div class="form-row"><span class="muted">Модель:</span> <span id="newModelLabel"></span> <button class="btn" id="newModelBtn" type="button">🧠 Выбрать модель</button></div>
+    <div class="row">
+      <button class="btn primary" id="newCreateBtn" type="button">✅ Создать</button>
+      <button class="btn" id="newCancelBtn" type="button">Отмена</button>
+    </div>
+    <div id="newError" class="error"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

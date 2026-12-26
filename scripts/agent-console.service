@@ -1,0 +1,18 @@
+[Unit]
+Description=agent-console — remote control for OpenCode (Telegram bot + web)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/agent-console
+EnvironmentFile=%h/agent-console/.env
+ExecStart=%h/agent-console/venv/bin/python -m app.main
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+# Ограничение памяти полезно на маленьком VPS
+MemoryMax=256M
+
+[Install]
+WantedBy=default.target

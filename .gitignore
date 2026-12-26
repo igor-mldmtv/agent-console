@@ -1,0 +1,25 @@
+# Секреты
+.env
+.env.*
+!.env.example
+
+# Логи и локальные данные
+*.log
+*.tmp
+data/
+*.sqlite
+*.sqlite-*
+*.db
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# ОС и редакторы
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

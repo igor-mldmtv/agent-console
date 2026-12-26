@@ -1,0 +1,17 @@
+[Unit]
+Description=OpenCode headless API service (for agent-console)
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+ExecStart=%h/agent-console/scripts/run-opencode-service.sh
+Restart=always
+RestartSec=5
+Environment=HOME=%h
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target
